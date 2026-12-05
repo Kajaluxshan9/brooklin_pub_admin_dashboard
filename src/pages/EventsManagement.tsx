@@ -14,6 +14,7 @@ import {
   Select,
   MenuItem,
   FormControlLabel,
+  Checkbox,
   Switch,
   Chip,
   Grid,
@@ -92,6 +93,8 @@ interface Event {
   imageUrls: string[];
   isActive: boolean;
   ticketLink?: string;
+  showInPopup?: boolean;
+  popupButtonText?: string | null;
   createdAt: Date;
 }
 
@@ -117,6 +120,8 @@ const EventsManagement: React.FC = () => {
     imageUrls: string[];
     isActive: boolean;
     ticketLink: string;
+    showInPopup: boolean;
+    popupButtonText: string;
   }>({
     title: '',
     description: '',
@@ -128,6 +133,8 @@ const EventsManagement: React.FC = () => {
     imageUrls: [],
     isActive: true,
     ticketLink: '',
+    showInPopup: false,
+    popupButtonText: '',
   });
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
@@ -174,6 +181,8 @@ const EventsManagement: React.FC = () => {
       imageUrls: [],
       isActive: true,
       ticketLink: '',
+      showInPopup: false,
+      popupButtonText: '',
     });
     setDialogOpen(true);
     setSelectedFiles([]);
@@ -193,6 +202,8 @@ const EventsManagement: React.FC = () => {
       imageUrls: event.imageUrls || [],
       isActive: event.isActive,
       ticketLink: event.ticketLink || '',
+      showInPopup: event.showInPopup ?? false,
+      popupButtonText: event.popupButtonText || '',
     });
     setSelectedFiles([]);
     setImagePreviews([]);
@@ -287,6 +298,8 @@ const EventsManagement: React.FC = () => {
         imageUrls: finalImageUrls,
         isActive: eventForm.isActive,
         ticketLink: eventForm.ticketLink || null,
+        showInPopup: eventForm.showInPopup,
+        popupButtonText: eventForm.popupButtonText.trim() || null,
       };
 
       const url = selectedEvent
@@ -1157,6 +1170,69 @@ const EventsManagement: React.FC = () => {
                   }
                 />
               </Grid>
+
+              <Grid size={{ xs: 12 }}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={eventForm.showInPopup}
+                      onChange={(e) =>
+                        setEventForm({
+                          ...eventForm,
+                          showInPopup: e.target.checked,
+                        })
+                      }
+                      sx={{
+                        color: '#C87941',
+                        '&.Mui-checked': { color: '#C87941' },
+                      }}
+                    />
+                  }
+                  label={
+                    <Box>
+                      <Typography sx={{ color: '#5d4037', fontWeight: 600 }}>
+                        Show in Website Landing Popup
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: '#6B4E3D' }}>
+                        Shows this event's images in the home page popup during
+                        its display date range
+                      </Typography>
+                    </Box>
+                  }
+                />
+              </Grid>
+
+              {eventForm.showInPopup && (
+                <Grid size={{ xs: 12 }}>
+                  <TextField
+                    fullWidth
+                    label="Popup Button Text (Optional)"
+                    placeholder="Book Santa Photos"
+                    value={eventForm.popupButtonText}
+                    onChange={(e) =>
+                      setEventForm({
+                        ...eventForm,
+                        popupButtonText: e.target.value,
+                      })
+                    }
+                    inputProps={{ maxLength: 40 }}
+                    helperText={
+                      eventForm.ticketLink
+                        ? "Button opens the Ticket Link. Defaults to 'Get Your Tickets'"
+                        : 'Add a Ticket Link above to show a button in the popup'
+                    }
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        backgroundColor: 'white',
+                        '&:hover fieldset': { borderColor: '#C87941' },
+                        '&.Mui-focused fieldset': { borderColor: '#C87941' },
+                      },
+                      '& .MuiInputLabel-root.Mui-focused': { color: '#C87941' },
+                      '& .MuiFormHelperText-root': { color: '#6B4E3D' },
+                    }}
+                  />
+                </Grid>
+              )}
             </Grid>
           </DialogContent>
           <DialogActions sx={{ p: 3, backgroundColor: '#faf6f2' }}>
